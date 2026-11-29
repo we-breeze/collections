@@ -32,13 +32,19 @@ selected behavior throughout its lifetime.
 ## CPython iteration
 
 The compatibility build targets 64-bit CPython and includes `CPythonHash` for
-`i64`. Rust equality must agree with Python key equality. With matching
+`i64`, `String`, `&str`, and pairs of supported keys. Rust equality must agree
+with Python key equality. With matching
 inputs and operation history, the supported paths reproduce Python's
 `set(iterable)`, `add`, `discard`, `clear`, and set difference (`&a - &b`
 in Rust), including the order exposed by borrowed and consuming iteration.
 Rust `Clone` preserves the current layout. CPython has additional
 construction paths for dicts, sets, and optimized literals with their own
 layout behavior.
+
+String hashing reads the process's fixed numeric `PYTHONHASHSEED` on first use
+and defaults to `1`. Use the same seed in the CPython process and Rust process
+to reproduce their order. Seed `0` uses CPython's zero hash secret. The string
+hasher requires a numeric seed when the variable is set.
 
 `BrzHashSet::with_capacity(n)` reserves Rust member storage. The CPython
 logical layout still starts empty. Membership and equality use the Rust table.

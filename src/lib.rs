@@ -4,6 +4,8 @@ use std::fmt;
 use std::hash::Hash;
 use std::ops::Sub;
 
+mod cpython_hash;
+
 #[cfg(all(brz_cpython_set, not(target_pointer_width = "64")))]
 compile_error!("the CPython set backend requires a 64-bit target");
 
@@ -28,16 +30,6 @@ pub trait CPythonHash: Hash + Clone {
     /// Returns the signed CPython hash. CPython reserves `-1` and uses `-2`
     /// for keys that would otherwise hash to that value.
     fn cpython_hash(&self) -> i64;
-}
-
-impl CPythonHash for i64 {
-    fn cpython_hash(&self) -> i64 {
-        const MODULUS: i64 = (1 << 61) - 1;
-        match self % MODULUS {
-            -1 => -2,
-            hash => hash,
-        }
-    }
 }
 
 /// A hash set backed by the standard library.
